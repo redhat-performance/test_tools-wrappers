@@ -149,7 +149,7 @@ done
 lvremove -f $lvm_vol/$lvm_grp
 vgremove -f $lvm_vol
 
-let "total_size=$lv_total_size-200"
+let "total_size=$lv_total_size-500"
 pvcreate -ff $lv_disks
 if [ $? -ne 0 ]; then
 	error_out "pvcreate -ff $lv_disks failed." $E_GENERAL
