@@ -51,7 +51,7 @@ grab_disks()
 		ALLSTG=$(mktemp /tmp/allstgdsk.XXXXX)
 		USEDDSK=$(mktemp /tmp/useddsk.XXXXX)
 		ALLDSK=$(mktemp /tmp/alldsk.XXXXX)
-		lsblk -l > "${ALLSTG}"
+		lsblk -l | grep -v '^ ' > "${ALLSTG}"
 		rootdisk=$(grep -e "part /$" -e boot$ "${ALLSTG}" | awk '{print $1}')
 	
 		if [[ $rootdisk =~ nvme* ]]; then
@@ -94,8 +94,20 @@ grab_disks()
 			fi
 		done < "${ALLDSK}" > "${FILTDSK}"
 		mv "${FILTDSK}" "${ALLDSK}"
+		#
+		# We want the whole disk, nothing with partitions mounted.
+		#
 		disks_temp=`echo $(grep -F -x -v -f "${USEDDSK}" "${ALLDSK}")`
-		echo "$disks_temp"  | awk '{ for (i=NF; i > 1; i--) printf("%s ",$i); print $1; }' > disks
+		separ=""
+		disk_work=""
+		for i in ${disks_temp}; do
+			grep -q ${i}p ${USEDDSK}
+			if [[ $? -ne 0 ]]; then
+				disk_work=${disk_work}${separ}${i}
+				separ=" "
+			fi
+		done
+		echo "$disk_work"  | awk '{ for (i=NF; i > 1; i--) printf("%s ",$i); print $1; }' > disks
 		rm -f "$ALLSTG" "$USEDDSK" "$ALLDSK"
 	fi
 	build_disks_list "`cat disks`"
