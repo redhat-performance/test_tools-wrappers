@@ -99,7 +99,7 @@ guestcpus=$(( ${usable_procs} > 2 ? ${usable_procs} : 2 ))
 
 # Set aside 8GB of memory, 4GB minimum
 totalmem=`free -m | awk '/^Mem:/ {print $2}'`
-usable_mem=`expr ${totalmem} - 8192`
+usable_mem=`expr ${totalmem} - 32768`
 guestmem=$(( ${usable_mem} > 4096 ? ${usable_mem} : 4096 ))
 
 # Process arguments
