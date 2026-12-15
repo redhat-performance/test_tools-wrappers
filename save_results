@@ -40,7 +40,7 @@ copy_file()
 {
 	ls $1 &> /dev/null
 	if [[ $? -eq 0 ]]; then
-		if [[ "$1" != "" ]] && [[ "$2" != "" ]] && [[ ! -f "$2" ]]; then
+		if [[ "$1" != "" ]] && [[ "$2" != "" ]] && [[ ! -f "${2}/${1}" ]]; then
 			cp -R $1 "$2"
 		fi
 	fi
@@ -229,7 +229,12 @@ copy_file "${curdir}/hw_info.out" "${RESULTS_PATH}"
 
 for _f in "${results_dir}"/*; do
 	[[ -e "$_f" ]] || continue
-	copy_file "$_f" "${RESULTS_PATH}"
+	file_check=$(echo $_f | rev | cut -d'/' -f 1 | rev)
+	if [[ ! -f "${RESULTS_PATH}"/$file_check ]] && [[ ! -d "${RESULTS_PATH}"/$file_check ]]; then
+		pwd
+		echo "$_f" "${RESULTS_PATH}/$file_check"
+		copy_file "$_f" "${RESULTS_PATH}"
+	fi
 done
 pushd "$export_results" > /dev/null
 #
